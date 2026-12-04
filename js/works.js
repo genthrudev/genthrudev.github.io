@@ -1,88 +1,10 @@
 import * as THREE from "three";
-import { makeSlime } from "./slime.js";
 
-/* WORKS — a sudden cut from the medieval night sky into a dark neon "cyber" space.
-   Its own scene: a giant glitch screen surrounded by floating holographic panels,
-   a reflective floor and your mini-me watching. Prev / next with glitch transitions. */
+/* WORKS — one subject in the dark: a floating nanotech liquid (symbiote-like) that
+   morphs into a screen to play each project, splits into droplets and re-forms when
+   you switch. Behind it, a waving particle field that ripples where the mouse moves. */
 
 const strip = (s) => s.replace(/<[^>]+>.*?<\/[^>]+>/g, "").replace(/<[^>]+>/g, "").trim();
-const COLS = ["#ff2d55", "#3fe8ff", "#ff3fae", "#b48bff", "#ffd25a", "#ffffff"];
-const KANA = ["ゲーム開発", "ネオン", "ドラゴン", "システム", "ワールド", "サイバー", "オンライン", "データ", "プレイ", "コード"];
-const WORDS = ["GENTHRU", "WORKS", "LUAU", "ONLINE", "DEV//01", "GATEBOUND", "SYSTEMS", "PLAY", "RENDER", "NIGHT CITY", "v3.0", "SIGNAL"];
-
-function panelTexture(kind, color) {
-  const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 320;
-  const g = c.getContext("2d");
-  g.fillStyle = "rgba(4,5,10,0.6)";
-  g.fillRect(0, 0, 512, 320);
-  g.strokeStyle = color;
-  g.fillStyle = color;
-  g.shadowColor = color;
-  g.shadowBlur = 16;
-  g.lineWidth = 4;
-  g.strokeRect(10, 10, 492, 300);
-  g.textBaseline = "middle";
-  const pick = (a) => a[Math.floor(Math.random() * a.length)];
-  if (kind === 0) {
-    g.font = "bold 92px 'Meiryo', 'Segoe UI', sans-serif";
-    g.textAlign = "center";
-    g.fillText(pick(KANA), 256, 140);
-    g.font = "28px Consolas, monospace";
-    g.fillText(pick(WORDS) + " // " + Math.floor(Math.random() * 999), 256, 250);
-  } else if (kind === 1) {
-    for (let i = 0; i < 9; i++) {
-      const w = 60 + Math.random() * 380;
-      g.globalAlpha = 0.4 + Math.random() * 0.6;
-      g.fillRect(40, 40 + i * 28, w, 14);
-    }
-    g.globalAlpha = 1;
-    g.font = "24px Consolas, monospace";
-    g.fillText("LOAD " + Math.floor(Math.random() * 100) + "%", 40, 296);
-  } else if (kind === 2) {
-    for (let x = 40; x < 470; x += 6 + Math.random() * 10) g.fillRect(x, 50, 2 + Math.random() * 6, 170);
-    g.font = "bold 40px Consolas, monospace";
-    g.textAlign = "center";
-    g.fillText(pick(WORDS), 256, 270);
-  } else if (kind === 3) {
-    g.beginPath();
-    g.arc(256, 160, 110, 0, Math.PI * 2);
-    g.stroke();
-    g.beginPath();
-    g.arc(256, 160, 70, 0.4, 5.2);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(256, 30);
-    g.lineTo(256, 290);
-    g.moveTo(126, 160);
-    g.lineTo(386, 160);
-    g.stroke();
-  } else {
-    g.save();
-    g.beginPath();
-    g.rect(10, 10, 492, 300);
-    g.clip();
-    for (let x = -320; x < 600; x += 60) {
-      g.beginPath();
-      g.moveTo(x, 320);
-      g.lineTo(x + 30, 320);
-      g.lineTo(x + 350, 0);
-      g.lineTo(x + 320, 0);
-      g.fill();
-    }
-    g.restore();
-    g.fillStyle = "#05060c";
-    g.fillRect(120, 110, 272, 100);
-    g.fillStyle = color;
-    g.font = "bold 54px 'Segoe UI', sans-serif";
-    g.textAlign = "center";
-    g.fillText(pick(WORDS), 256, 162);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
 
 function placeholder(title, idx) {
   const c = document.createElement("canvas");
@@ -90,31 +12,52 @@ function placeholder(title, idx) {
   c.height = 720;
   const g = c.getContext("2d");
   const grd = g.createLinearGradient(0, 0, 1280, 720);
-  grd.addColorStop(0, "#14060c");
-  grd.addColorStop(1, "#05060c");
+  grd.addColorStop(0, "#0c0c12");
+  grd.addColorStop(1, "#050507");
   g.fillStyle = grd;
   g.fillRect(0, 0, 1280, 720);
-  g.strokeStyle = "rgba(255,45,85,0.7)";
-  g.lineWidth = 3;
-  for (let i = 0; i < 12; i++) g.strokeRect(40 + i * 2, 40 + i * 2, 1200 - i * 4, 640 - i * 4), (g.globalAlpha = 0.6 - i * 0.05);
-  g.globalAlpha = 1;
-  g.fillStyle = "#ff2d55";
-  g.font = "28px Consolas, monospace";
+  g.fillStyle = "rgba(255,255,255,0.04)";
+  for (let y = 0; y < 720; y += 4) g.fillRect(0, y, 1280, 1);
+  g.fillStyle = "#ff0033";
+  g.font = "600 26px Consolas, monospace";
   g.textAlign = "left";
-  g.fillText(`WORK_${String(idx).padStart(2, "0")}.MP4`, 80, 100);
+  g.fillText(`WORK_${String(idx).padStart(2, "0")}`, 70, 90);
   g.textAlign = "right";
-  g.fillText("● NO SIGNAL", 1200, 100);
+  g.fillText("● NO SIGNAL", 1210, 90);
   g.textAlign = "center";
   g.fillStyle = "#ffffff";
-  g.font = "bold 96px 'Segoe UI', sans-serif";
-  g.fillText(title.toUpperCase(), 640, 380);
-  g.fillStyle = "#ff2d55";
-  g.font = "30px Consolas, monospace";
-  g.fillText("FOOTAGE INCOMING — ADD A VIDEO IN js/content.js", 640, 450);
+  g.font = "700 92px 'Inter Tight', 'Segoe UI', sans-serif";
+  g.fillText(title, 640, 380);
+  g.fillStyle = "rgba(255,255,255,0.55)";
+  g.font = "28px Consolas, monospace";
+  g.fillText("footage coming soon", 640, 440);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+
+const NOISE = /* glsl */ `
+  float h31(vec3 p){ return fract(sin(dot(p, vec3(127.1,311.7,74.7)))*43758.5453); }
+  float vn3(vec3 p){
+    vec3 i = floor(p), f = fract(p); vec3 u = f*f*(3.0-2.0*f);
+    float a = mix(mix(h31(i), h31(i+vec3(1,0,0)), u.x), mix(h31(i+vec3(0,1,0)), h31(i+vec3(1,1,0)), u.x), u.y);
+    float b = mix(mix(h31(i+vec3(0,0,1)), h31(i+vec3(1,0,1)), u.x), mix(h31(i+vec3(0,1,1)), h31(i+vec3(1,1,1)), u.x), u.y);
+    return mix(a, b, u.z);
+  }
+  float fbm3(vec3 p){ return vn3(p)*0.55 + vn3(p*2.1)*0.3 + vn3(p*4.3)*0.15; }`;
+
+// the liquid "look": dark chrome with a red rim and drifting highlights
+const LIQUID_FS = /* glsl */ `
+  vec3 liquidColor(vec3 N, vec3 V, vec3 W, float t){
+    float fr = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+    vec3 R = reflect(-V, N);
+    float env = smoothstep(0.55, 1.0, fbm3(R*1.6 + vec3(0.0, t*0.15, 0.0)));
+    vec3 base = vec3(0.012, 0.012, 0.016);
+    vec3 col = base + vec3(0.75, 0.78, 0.85) * env * (0.25 + fr*0.9);
+    col += vec3(1.0, 0.0, 0.2) * pow(fr, 3.0) * 1.4;
+    col += vec3(1.0) * pow(max(dot(R, normalize(vec3(-0.4,0.8,0.5))), 0.0), 60.0) * 1.5;
+    return col;
+  }`;
 
 export function createWorks({ regions, sound, onChange }) {
   const works = regions.map((r, i) => ({ ...r, ri: i })).filter((r) => r.type === "work");
@@ -131,117 +74,154 @@ export function createWorks({ regions, sound, onChange }) {
 
   /* ---------- scene ---------- */
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x030409);
-  scene.fog = new THREE.FogExp2(0x05060d, 0.028);
-  const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 400);
-  camera.position.set(0, 4.2, 17);
-  scene.add(new THREE.AmbientLight(0x404060, 0.6));
-  const pinkL = new THREE.PointLight(0xff2d55, 60, 40, 2);
-  pinkL.position.set(-8, 6, 6);
-  const cyanL = new THREE.PointLight(0x3fe8ff, 50, 40, 2);
-  cyanL.position.set(9, 8, 4);
-  scene.add(pinkL, cyanL);
+  scene.background = new THREE.Color(0x030305);
+  scene.fog = new THREE.FogExp2(0x030305, 0.022);
+  const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 400);
+  camera.position.set(0, 3, 26);
 
-  // ---------- carousel of screens (one per work) ----------
-  const W = 16, H = 9;
-  const screenGeo = new THREE.PlaneGeometry(W, H);
-  const screens = media.map((m, i) => {
-    const mat = new THREE.ShaderMaterial({
+  /* ---------- waving particle field (mouse-reactive) ---------- */
+  const GX = 260, GZ = 140;
+  const fieldPos = new Float32Array(GX * GZ * 3);
+  for (let i = 0; i < GX; i++)
+    for (let j = 0; j < GZ; j++) {
+      const k = (i * GZ + j) * 3;
+      fieldPos[k] = (i / (GX - 1) - 0.5) * 140;
+      fieldPos[k + 1] = 0;
+      fieldPos[k + 2] = -70 + (j / (GZ - 1)) * 90;
+    }
+  const fieldGeo = new THREE.BufferGeometry();
+  fieldGeo.setAttribute("position", new THREE.BufferAttribute(fieldPos, 3));
+  const fieldU = { uTime: { value: 0 }, uMouse: { value: new THREE.Vector3(0, 0, -999) } };
+  const field = new THREE.Points(
+    fieldGeo,
+    new THREE.ShaderMaterial({
       transparent: true,
-      uniforms: { uTex: { value: m.tex }, uDim: { value: 1 }, uTime: { value: 0 }, uStatic: { value: 1 - m.live }, uAspect: { value: W / H } },
-      vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
-      fragmentShader: `uniform sampler2D uTex; uniform float uDim; uniform float uTime; uniform float uStatic; uniform float uAspect; varying vec2 vUv;
-        float rnd(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: fieldU,
+      vertexShader: `uniform float uTime; uniform vec3 uMouse; varying float vA; varying float vH;
+        void main(){
+          vec3 p = position;
+          float w = sin(p.x*0.12 + uTime*0.9)*0.9 + sin(p.z*0.16 - uTime*0.7)*0.7 + sin((p.x+p.z)*0.07 + uTime*0.5)*1.2;
+          float d = length(p.xz - uMouse.xz);
+          float rip = exp(-d*0.12) * sin(d*0.9 - uTime*6.0) * 1.6;   // ripple under the cursor
+          p.y = w + rip;
+          vH = (p.y + 3.0) / 6.0;
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = (1.4 + vH*1.6) * (120.0 / -mv.z);
+          vA = smoothstep(130.0, 20.0, -mv.z) * (0.35 + vH*0.65) * (1.0 + exp(-d*0.15)*1.5);
+        }`,
+      fragmentShader: `varying float vA; varying float vH;
+        void main(){
+          vec2 c = gl_PointCoord - 0.5; float r = length(c);
+          float a = smoothstep(0.5, 0.0, r) * vA;
+          vec3 col = mix(vec3(0.55,0.58,0.7), vec3(1.0,0.25,0.4), smoothstep(0.75, 1.1, vH));
+          gl_FragColor = vec4(col * a, a);
+        }`,
+    })
+  );
+  field.position.y = -7;
+  field.frustumCulled = false;
+  scene.add(field);
+  const moteGeo = new THREE.BufferGeometry();
+  const mp = new Float32Array(500 * 3);
+  for (let i = 0; i < 500; i++) mp.set([(Math.random() - 0.5) * 90, Math.random() * 30 - 6, -50 + Math.random() * 70], i * 3);
+  moteGeo.setAttribute("position", new THREE.BufferAttribute(mp, 3));
+  const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0x9aa3c0, size: 0.06, transparent: true, opacity: 0.5, depthWrite: false }));
+  scene.add(motes);
+
+  /* ---------- the nanotech liquid → screen ---------- */
+  const W = 16, H = 9;
+  const U = {
+    uTime: { value: 0 }, uMorph: { value: 0 }, uSplit: { value: 0 }, uTex: { value: media[0].tex },
+    uStatic: { value: 1 - media[0].live }, uMouse: { value: new THREE.Vector2() }, uAspect: { value: W / H },
+  };
+  const liquid = new THREE.Mesh(
+    new THREE.PlaneGeometry(W, H, 140, 80),
+    new THREE.ShaderMaterial({
+      uniforms: U,
+      transparent: true,
+      side: THREE.DoubleSide,
+      vertexShader: `uniform float uTime; uniform float uMorph; uniform float uSplit; uniform vec2 uMouse;
+        varying vec2 vUv; varying vec3 vW; varying float vEdge; ${NOISE}
+        void main(){
+          vUv = uv;
+          // liquid blob: wrap the sheet onto a sphere, then let it churn
+          float th = uv.x * 6.28318 + 1.5708, ph = uv.y * 3.14159;
+          vec3 sph = vec3(sin(ph)*cos(th), -cos(ph), sin(ph)*sin(th)) * 3.2;
+          float n = fbm3(sph*0.45 + vec3(0.0, uTime*0.35, uTime*0.2));
+          sph *= 0.82 + n*0.42;
+          // screen: flat sheet with a faint liquid ripple that dies as it settles
+          vec3 scr = vec3(position.xy, 0.0);
+          float e = max(abs(uv.x-0.5)*2.0, abs(uv.y-0.5)*2.0);
+          vEdge = e;
+          scr.z += (sin(position.x*0.9 + uTime*2.2) + sin(position.y*1.3 - uTime*1.7)) * 0.05 * (1.0 - uMorph*0.85) * (0.3 + e);
+          scr.z += uMouse.x * position.x * 0.03 + uMouse.y * position.y * 0.03;
+          // the edges solidify last, so the screen "grows" out of the liquid
+          float mEdge = smoothstep(0.0, 1.0, clamp(uMorph*1.35 - e*0.35, 0.0, 1.0));
+          vec3 p = mix(sph, scr, mEdge);
+          // nanotech split: the sheet breaks into cells that drift apart and reassemble
+          vec2 cell = floor(uv * vec2(18.0, 10.0));
+          float r = fract(sin(dot(cell, vec2(12.9898,78.233)))*43758.5453);
+          vec3 dir = normalize(vec3(cell.x-9.0, cell.y-5.0, (r-0.5)*12.0) + 0.001);
+          p += dir * uSplit * (1.5 + r*5.0) + vec3(0.0, sin(uTime*3.0 + r*20.0)*0.4*uSplit, 0.0);
+          vec4 w4 = modelMatrix * vec4(p, 1.0);
+          vW = w4.xyz;
+          gl_Position = projectionMatrix * viewMatrix * w4;
+        }`,
+      fragmentShader: `uniform float uTime; uniform float uMorph; uniform float uSplit; uniform sampler2D uTex; uniform float uStatic; uniform float uAspect;
+        varying vec2 vUv; varying vec3 vW; varying float vEdge; ${NOISE} ${LIQUID_FS}
         float rbox(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q,0.0)) + min(max(q.x,q.y),0.0) - r; }
         void main(){
-          vec3 c = texture2D(uTex, vUv).rgb;
-          float n = rnd(floor(vUv*vec2(420.0,240.0)) + floor(uTime*24.0));
-          c = mix(c, c*0.85 + vec3(n)*0.1, uStatic*0.5);
+          vec3 N = normalize(cross(dFdx(vW), dFdy(vW)));
+          vec3 V = normalize(cameraPosition - vW);
+          if (dot(N, V) < 0.0) N = -N;
+          vec3 liq = liquidColor(N, V, vW, uTime);
+          vec3 tex = texture2D(uTex, vUv).rgb;
+          float nn = fract(sin(dot(floor(vUv*vec2(400.0,225.0)) + floor(uTime*24.0), vec2(12.9898,78.233)))*43758.5453);
+          tex = mix(tex, tex*0.85 + vec3(nn)*0.08, uStatic*0.5);
+          // the picture fades in from the centre outward once the sheet is flat
+          float show = smoothstep(0.78, 1.0, uMorph) * smoothstep(1.0, 0.55, vEdge + (1.0-uMorph)*3.0);
+          float rim = smoothstep(0.86, 1.0, vEdge) * smoothstep(0.7, 1.0, uMorph);
+          vec3 col = mix(liq, tex * 1.12, show * (1.0 - rim*0.85));
+          col += vec3(1.0,0.0,0.2) * rim * 0.35 * (0.6 + 0.4*sin(uTime*3.0));
           vec2 p = (vUv - 0.5) * vec2(uAspect, 1.0);
-          float d = rbox(p, vec2(uAspect*0.5, 0.5), 0.045);
-          float a = 1.0 - smoothstep(-0.003, 0.003, d);
-          float vig = smoothstep(0.9, 0.2, length(vUv - 0.5));
-          gl_FragColor = vec4(c * uDim * (0.85 + 0.15*vig) * 1.15, a);
+          float a = mix(1.0, 1.0 - smoothstep(-0.004, 0.004, rbox(p, vec2(uAspect*0.5, 0.5), 0.05)), smoothstep(0.9, 1.0, uMorph));
+          gl_FragColor = vec4(col, a);
         }`,
-    });
-    mat.toneMapped = false;
-    const mesh = new THREE.Mesh(screenGeo, mat);
-    mesh.position.set(0, 6, 0);
-    scene.add(mesh);
-    return { mesh, mat, x: 0, z: 0, ry: 0, s: 1, dim: 1 };
+    })
+  );
+  liquid.material.toneMapped = false;
+  liquid.frustumCulled = false;
+  liquid.position.set(0, 5, 0);
+  scene.add(liquid);
+
+  // satellite droplets that peel off while it divides
+  const dropMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: U.uTime },
+    vertexShader: `varying vec3 vW; varying vec3 vN; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`,
+    fragmentShader: `uniform float uTime; varying vec3 vW; varying vec3 vN; ${NOISE} ${LIQUID_FS}
+      void main(){ vec3 V = normalize(cameraPosition - vW); gl_FragColor = vec4(liquidColor(normalize(vN), V, vW, uTime), 1.0); }`,
   });
-  // play button that sits on the centre screen
+  dropMat.toneMapped = false;
+  const drops = Array.from({ length: 16 }, (_, i) => {
+    const m = new THREE.Mesh(new THREE.IcosahedronGeometry(0.35 + Math.random() * 0.45, 3), dropMat);
+    m.userData = { a: (i / 16) * Math.PI * 2, r: 6 + Math.random() * 4, y: (Math.random() - 0.5) * 6, sp: 0.6 + Math.random() * 0.8 };
+    m.visible = false;
+    scene.add(m);
+    return m;
+  });
+
+  // play button
   const playG = new THREE.Group();
-  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.15, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false }));
-  const tri = new THREE.Shape([new THREE.Vector2(-0.35, -0.5), new THREE.Vector2(0.55, 0), new THREE.Vector2(-0.35, 0.5)]);
-  const triM = new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthWrite: false }));
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.0, 48), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
+  const tri = new THREE.Shape([new THREE.Vector2(-0.3, -0.45), new THREE.Vector2(0.5, 0), new THREE.Vector2(-0.3, 0.45)]);
+  const triM = new THREE.Mesh(new THREE.ShapeGeometry(tri), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
   triM.position.z = 0.01;
   playG.add(disc, triM);
-  playG.position.set(0, 8.2, 0.08);
+  playG.position.set(0, 5, 0.25);
   scene.add(playG);
-  // soft glow under the centre screen instead of a hard frame
-  const glowM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.1, 0.25).multiplyScalar(1.6), transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.15, 1.2), glowM);
-  glow.position.set(0, 8.2 - H / 2 - 0.25, 0.02);
-  glow.scale.y = 0.25;
-  scene.add(glow);
-  const frameM = glowM;
-  const screen = screens[0].mesh;
-
-  // floating holo panels
-  const panels = [];
-  for (let i = 0; i < 70; i++) {
-    const a = -1.9 + Math.random() * 3.8, r = 14 + Math.random() * 30;
-    const x = Math.sin(a) * r, z = -Math.cos(a) * r * 0.8 - 2;
-    if (Math.abs(x) < 9.5 && z > -6) continue;
-    const col = COLS[i % COLS.length];
-    const w = 3 + Math.random() * 5;
-    const m = new THREE.Mesh(
-      new THREE.PlaneGeometry(w, w * 0.625),
-      new THREE.MeshBasicMaterial({ map: panelTexture(i % 5, col), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, color: new THREE.Color(1.5, 1.5, 1.5), side: THREE.DoubleSide })
-    );
-    m.position.set(x, 1 + Math.random() * 22, z);
-    m.lookAt(0, m.position.y * 0.6, 14);
-    m.userData = { base: m.position.y, seed: Math.random() * 10 };
-    scene.add(m);
-    panels.push(m);
-  }
-  // vertical neon strips
-  for (let i = 0; i < 24; i++) {
-    const s = new THREE.Mesh(new THREE.BoxGeometry(0.06, 6 + Math.random() * 18, 0.06), new THREE.MeshBasicMaterial({ color: new THREE.Color(COLS[i % 4]).multiplyScalar(2), toneMapped: false }));
-    const a = -1.6 + Math.random() * 3.2, r = 12 + Math.random() * 30;
-    s.position.set(Math.sin(a) * r, s.geometry.parameters.height / 2, -Math.cos(a) * r - 4);
-    scene.add(s);
-  }
-  // reflective floor with a neon grid
-  const gc = document.createElement("canvas");
-  gc.width = gc.height = 256;
-  const gg = gc.getContext("2d");
-  gg.fillStyle = "#000";
-  gg.fillRect(0, 0, 256, 256);
-  gg.strokeStyle = "#ff2d55";
-  gg.lineWidth = 2;
-  gg.strokeRect(0, 0, 256, 256);
-  const gridT = new THREE.CanvasTexture(gc);
-  gridT.wrapS = gridT.wrapT = THREE.RepeatWrapping;
-  gridT.repeat.set(60, 60);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ color: 0x07080d, metalness: 0.9, roughness: 0.22, emissive: 0xffffff, emissiveMap: gridT, emissiveIntensity: 0.35 }));
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
-  // dust
-  const dustG = new THREE.BufferGeometry();
-  const dp = new Float32Array(600 * 3);
-  for (let i = 0; i < 600; i++) dp.set([(Math.random() - 0.5) * 60, Math.random() * 25, (Math.random() - 0.5) * 50], i * 3);
-  dustG.setAttribute("position", new THREE.BufferAttribute(dp, 3));
-  const dust = new THREE.Points(dustG, new THREE.PointsMaterial({ color: 0xff8aa0, size: 0.06, transparent: true, opacity: 0.6, depthWrite: false }));
-  scene.add(dust);
-  // the slime watching the screen
-  const kid = makeSlime();
-  kid.group.scale.setScalar(1.5);
-  kid.group.position.set(-11, 0.5 * 1.25 * 1.5, 3);
-  kid.group.rotation.y = Math.PI;
-  scene.add(kid.group);
-  const mixer = { update: (dt) => kid.update(performance.now() / 1000, dt, { pose: "watch" }) };
 
   /* ---------- DOM ---------- */
   const el = document.getElementById("works");
@@ -249,38 +229,39 @@ export function createWorks({ regions, sound, onChange }) {
   works.forEach((w, i) => {
     const b = document.createElement("button");
     b.className = "w-tick";
-    b.innerHTML = `<span>${String(i + 1).padStart(2, "0")}</span>`;
     b.onclick = () => go(i);
     track.appendChild(b);
   });
-  for (let k = 0; k < 40; k++) {
-    const m = document.createElement("i");
-    m.className = "w-minor";
-    track.appendChild(m);
-  }
-  const st = { open: false, cur: 0, glitch: 0, switching: false, next: 0, t0: 0, intro: 0 };
-  const easeOut = (k) => 1 - Math.pow(1 - Math.min(1, k), 4);
+  const st = { open: false, cur: 0, next: 0, phase: "idle", t: 0, intro: 0, morph: 0, split: 0 };
   function render() {
     const w = works[st.cur];
-    document.getElementById("w-kicker").textContent = `WORK_${String(st.cur + 1).padStart(2, "0")} / ${String(works.length).padStart(2, "0")} — ${w.name.toUpperCase()}`;
+    document.getElementById("w-kicker").textContent = `WORK_${String(st.cur + 1).padStart(2, "0")} — ${w.name.toUpperCase()}`;
     document.getElementById("w-title").innerHTML = w.title;
+    document.getElementById("w-count").textContent = `${String(st.cur + 1).padStart(2, "0")} / ${String(works.length).padStart(2, "0")}`;
     document.getElementById("w-desc").textContent = w.desc;
     document.getElementById("w-tags").innerHTML = w.tags.map((t) => `<span>${t}</span>`).join("");
     document.getElementById("w-details").innerHTML = w.details;
     document.getElementById("w-details").classList.remove("open");
     document.getElementById("w-visit").href = w.visit;
     document.getElementById("w-label").textContent = `${st.cur + 1}. ${strip(w.title).toUpperCase()}`;
-    document.getElementById("w-count").textContent = `${String(st.cur + 1).padStart(2, "0")} / ${String(works.length).padStart(2, "0")}`;
     [...track.querySelectorAll(".w-tick")].forEach((b, i) => b.classList.toggle("active", i === st.cur));
     el.classList.remove("swap");
     void el.offsetWidth;
     el.classList.add("swap");
   }
+  function setMedia(i) {
+    U.uTex.value = media[i].tex;
+    U.uStatic.value = 1 - media[i].live;
+  }
   function open(i = 0) {
     st.open = true;
     st.intro = 0;
-    camera.position.set(0, 10, 40);
     st.cur = Math.max(0, Math.min(works.length - 1, i));
+    setMedia(st.cur);
+    st.morph = 0; // arrives as liquid, then forms the screen
+    st.phase = "form";
+    st.t = 0;
+    camera.position.set(0, 6, 40);
     el.classList.add("open");
     render();
   }
@@ -292,11 +273,12 @@ export function createWorks({ regions, sound, onChange }) {
   function go(i) {
     if (!st.open) return;
     i = (i + works.length) % works.length;
-    if (i === st.cur) return;
+    if (i === st.cur || st.phase === "melt") return;
     media[st.cur].video?.pause();
-    st.cur = i;
+    st.next = i;
+    st.phase = "melt"; // screen → liquid → splits → reforms with the next project
+    st.t = 0;
     sound.select();
-    render();
   }
   function togglePlay() {
     const m = media[st.cur];
@@ -306,16 +288,12 @@ export function createWorks({ regions, sound, onChange }) {
       document.getElementById("w-count").textContent = "NO FOOTAGE YET — ADD A VIDEO IN js/content.js";
     }
   }
-  // click the centre screen (or press Enter) to play its video right there
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
   document.getElementById("webgl").addEventListener("click", (e) => {
-    if (!st.open) return;
+    if (!st.open || st.morph < 0.95) return;
     ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hit = ray.intersectObjects(screens.map((s) => s.mesh))[0];
-    if (!hit) return;
-    const idx = screens.findIndex((s) => s.mesh === hit.object);
-    idx === st.cur ? togglePlay() : go(idx);
+    if (ray.intersectObject(liquid)[0]) togglePlay();
   });
   document.getElementById("w-prev").onclick = () => go(st.cur - 1);
   document.getElementById("w-next").onclick = () => go(st.cur + 1);
@@ -328,58 +306,72 @@ export function createWorks({ regions, sound, onChange }) {
     if (e.code === "Escape") onChange?.("close");
     if (e.code === "Enter") togglePlay();
   });
-  const mouse = { x: 0, y: 0 };
+  const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   addEventListener("pointermove", (e) => {
     mouse.x = (e.clientX / innerWidth) * 2 - 1;
     mouse.y = (e.clientY / innerHeight) * 2 - 1;
   });
+  const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 7);
+  const hitP = new THREE.Vector3();
 
   function update(dt, t) {
-    const kc = 1 - Math.exp(-7 * dt);
-    screens.forEach((sc, i) => {
-      let o = i - st.cur;
-      if (o > works.length / 2) o -= works.length;
-      if (o < -works.length / 2) o += works.length;
-      const ao = Math.abs(o);
-      sc.x += (o * 13.5 - sc.x) * kc;
-      sc.z += (-ao * 5 - sc.z) * kc;
-      sc.ry += (-Math.sign(o) * 0.42 - sc.ry) * kc;
-      sc.s += ((o === 0 ? 1 : 0.62) - sc.s) * kc;
-      sc.dim += ((o === 0 ? 1 : 0.32) - sc.dim) * kc;
-      sc.mesh.position.set(sc.x, 8.2 + (1 - sc.s) * -1.2, sc.z);
-      sc.mesh.rotation.y = sc.ry;
-      sc.mesh.scale.setScalar(sc.s);
-      sc.mesh.visible = ao <= 2;
-      sc.mat.uniforms.uDim.value = sc.dim;
-      sc.mat.uniforms.uTime.value = t;
-    });
-    const playing = media[st.cur].video && !media[st.cur].video.paused;
-    const pa = playing ? 0 : 1;
-    disc.material.opacity += (pa * 0.22 - disc.material.opacity) * kc;
-    triM.material.opacity += (pa * 0.9 - triM.material.opacity) * kc;
-    playG.scale.setScalar(1 + Math.sin(t * 2.4) * 0.04);
+    U.uTime.value = t;
+    fieldU.uTime.value = t;
+    st.t += dt;
     st.intro += dt;
-    const ik = easeOut(st.intro / 2.2);
-    panels.forEach((p, i) => {
-      const u = p.userData;
-      const on = Math.min(1, Math.max(0, (st.intro - 0.25 - (i % 20) * 0.045) / 0.35)); // staggered power-on
-      p.position.y = u.base + Math.sin(t * 0.4 + u.seed) * 0.4 - (1 - on) * 2;
-      const flick = on < 1 ? (Math.random() < 0.5 ? 1 : 0.2) : Math.random() < 0.008 ? 0.15 : 1;
-      p.material.opacity = on * flick * (0.75 + 0.25 * Math.sin(t * 2.3 + u.seed));
+    if (st.phase === "form") {
+      const k = Math.max(0, (st.t - 0.6) / 1.6); // float as liquid briefly, then become the screen
+      st.morph = Math.min(1, k);
+      st.split = Math.max(0, st.split - dt * 2);
+      if (k >= 1) {
+        st.phase = "idle";
+        media[st.cur].video?.play().catch(() => {});
+      }
+    } else if (st.phase === "melt") {
+      const k = st.t / 0.55;
+      st.morph = Math.max(0, 1 - k);
+      st.split = Math.min(1, k * 1.4);
+      if (k >= 1) {
+        st.cur = st.next;
+        setMedia(st.cur);
+        render();
+        st.phase = "form";
+        st.t = 0.35;
+        sound.whoosh(0.7, 0.35);
+      }
+    } else st.split = Math.max(0, st.split - dt * 2);
+    U.uMorph.value = st.morph;
+    U.uSplit.value = st.split;
+    const spread = Math.max(st.split, (1 - st.morph) * 0.35);
+    drops.forEach((d, i) => {
+      const u = d.userData;
+      const a = u.a + t * u.sp;
+      d.visible = spread > 0.02;
+      d.position.set(Math.cos(a) * u.r * spread, 5 + u.y * spread + Math.sin(t * 2 + i) * 0.3, Math.sin(a) * u.r * spread * 0.6);
+      d.scale.setScalar(0.4 + spread * 0.8);
     });
-    glowM.opacity = 0.18 * ik;
-    dust.rotation.y = t * 0.02;
-    // cinematic dolly-in, then a slow drift that follows the mouse with inertia
-    const tx = mouse.x * 2.2 + Math.sin(t * 0.25) * 0.6;
-    const ty = 6 - mouse.y * 1.0 + Math.sin(t * 0.33) * 0.25;
-    const tz = 40 + (17 - 40) * ik;
-    const k = 1 - Math.exp(-2.4 * dt);
-    camera.position.x += (tx - camera.position.x) * k;
-    camera.position.y += (ty + (1 - ik) * 6 - camera.position.y) * k;
-    camera.position.z += (tz - camera.position.z) * (1 - Math.exp(-5 * dt));
-    camera.lookAt(0, 6.4, 0);
-    camera.rotation.z = Math.sin(t * 0.2) * 0.008;
-    mixer?.update(dt);
+    mouse.sx += (mouse.x - mouse.sx) * (1 - Math.exp(-4 * dt));
+    mouse.sy += (mouse.y - mouse.sy) * (1 - Math.exp(-4 * dt));
+    U.uMouse.value.set(mouse.sx, -mouse.sy);
+    liquid.rotation.y = mouse.sx * 0.18 + (1 - st.morph) * t * 0.4;
+    liquid.rotation.x = mouse.sy * 0.1;
+    liquid.position.y = 5 + Math.sin(t * 0.8) * 0.18;
+    ndc.set(mouse.sx, -mouse.sy);
+    ray.setFromCamera(ndc, camera);
+    if (ray.ray.intersectPlane(plane, hitP)) fieldU.uMouse.value.set(hitP.x, 0, hitP.z);
+    const playing = media[st.cur].video && !media[st.cur].video.paused;
+    const pa = st.morph > 0.97 && !playing ? 1 : 0;
+    disc.material.opacity += (pa * 0.18 - disc.material.opacity) * (1 - Math.exp(-6 * dt));
+    triM.material.opacity += (pa * 0.85 - triM.material.opacity) * (1 - Math.exp(-6 * dt));
+    playG.position.y = liquid.position.y;
+    playG.rotation.copy(liquid.rotation);
+    motes.rotation.y = t * 0.01;
+    const ik = 1 - Math.pow(1 - Math.min(1, st.intro / 2.4), 4);
+    const k = 1 - Math.exp(-2.2 * dt);
+    camera.position.x += (mouse.sx * 1.6 + Math.sin(t * 0.2) * 0.5 - camera.position.x) * k;
+    camera.position.y += (3.4 - mouse.sy * 0.8 + (1 - ik) * 3 - camera.position.y) * k;
+    camera.position.z += (44 + (24 - 44) * ik - camera.position.z) * (1 - Math.exp(-4 * dt));
+    camera.lookAt(0, 1.8, 0);
   }
   function resize() {
     camera.aspect = innerWidth / innerHeight;

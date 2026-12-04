@@ -103,23 +103,27 @@ export function makeSlime({ color = 0x8c0f22, glow = 0xff0033, eye = 0xff2a44 } 
     let sqT = 1 + Math.sin(t * 2.2) * 0.035, lzT = 0, lxT = 0, jig = 0.012, hopH = 0, look = 0;
     let step = false;
     if (pose === "walk") {
-      S.phase += dt * 11.5; // hop rhythm
+      // light glide: a soft bob, gentle squash, leaning into the move (no heavy hopping)
+      S.phase += dt * 10.5;
       const s = Math.sin(S.phase);
-      hopH = Math.abs(s) * 0.16;
+      hopH = Math.abs(s) * 0.07;
       const ground = Math.abs(s) < 0.25;
-      sqT = ground ? 0.84 : 1.1;
-      lzT = 0.16;
-      jig = 0.02;
+      sqT = 1 + Math.cos(S.phase * 2) * 0.045;
+      lzT = 0.2;
+      lxT = Math.sin(S.phase * 0.5) * 0.03;
+      jig = 0.012;
       if (ground && !S.prevGround) step = true;
       S.prevGround = ground;
     } else if (pose === "run") {
-      S.phase += dt * 15;
+      // smooth sprint: glides fast, leans forward, stretches slightly — airy, not heavy
+      S.phase += dt * 12;
       const s = Math.sin(S.phase);
-      hopH = Math.abs(s) * 0.12;
+      hopH = Math.abs(s) * 0.05;
       const ground = Math.abs(s) < 0.3;
-      sqT = ground ? 0.8 : 1.16;
-      lzT = 0.26;
-      jig = 0.03;
+      sqT = 1.03 + Math.cos(S.phase * 2) * 0.035;
+      lzT = 0.3;
+      lxT = Math.sin(S.phase * 0.5) * 0.025;
+      jig = 0.01;
       S.prevGround = ground;
     } else if (pose === "jump") {
       sqT = 1.28;
@@ -137,10 +141,10 @@ export function makeSlime({ color = 0x8c0f22, glow = 0xff0033, eye = 0xff2a44 } 
       lxT = Math.sin(t * 0.7) * 0.025;
       look = 0.5;
     }
-    spring(S.sq, sqT, 220, 9, dt);
-    spring(S.lz, lzT, 120, 10, dt);
-    spring(S.lx, lxT, 120, 10, dt);
-    S.hop += (hopH - S.hop) * (1 - Math.exp(-18 * dt));
+    spring(S.sq, sqT, 160, 14, dt); // softer, better-damped springs = smoother
+    spring(S.lz, lzT, 70, 13, dt);
+    spring(S.lx, lxT, 70, 13, dt);
+    S.hop += (hopH - S.hop) * (1 - Math.exp(-10 * dt));
     S.look += (look - S.look) * (1 - Math.exp(-4 * dt));
     U.uSquash.value = S.sq.x;
     U.uLean.value.set(S.lx.x, S.lz.x);

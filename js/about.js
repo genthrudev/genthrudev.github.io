@@ -22,9 +22,10 @@ export function createAbout({ onChange }) {
   const data = [];
   const palette = [[1, 1, 1], [0.35, 0.55, 1], [0.25, 0.85, 1], [0.6, 0.6, 0.75], [1, 0.25, 0.4]];
   for (let i = 0; i < N; i++) {
-    const a = Math.random() * Math.PI * 2, r = 1.8 + Math.pow(Math.random(), 0.6) * 36;
+    const a = Math.random() * Math.PI * 2, r = 1.8 + Math.pow(Math.random(), 0.6) * 34;
     const c = palette[i % 17 === 0 ? 4 : Math.floor(Math.random() * 4)];
-    data.push({ x: Math.cos(a) * r, y: Math.sin(a) * r * 0.75 + 1, z: -Math.random() * 300, len: 3 + Math.random() * 14, sp: 0.7 + Math.random() * 0.8 });
+    // tube of streaks around the x axis (the runner heads toward +x, the world rushes to -x)
+    data.push({ y: Math.sin(a) * r * 0.75 + 1, z: Math.cos(a) * r - 6, x: Math.random() * 300 - 150, len: 3 + Math.random() * 14, sp: 0.7 + Math.random() * 0.8 });
     const b = 0.5 + Math.random() * 1.2;
     col.set([c[0] * b, c[1] * b, c[2] * b, 0, 0, 0], i * 6);
   }
@@ -39,7 +40,6 @@ export function createAbout({ onChange }) {
   const slime = makeSlime();
   const kid = slime.group;
   kid.scale.setScalar(1.6);
-  kid.rotation.y = Math.PI;
   scene.add(kid);
   const mixer = { update: (dt) => slime.update(performance.now() / 1000, dt, { pose: "run" }) };
 
@@ -66,21 +66,20 @@ export function createAbout({ onChange }) {
     const speed = 90 + Math.sin(t * 0.5) * 20;
     for (let i = 0; i < N; i++) {
       const d = data[i];
-      d.z += speed * d.sp * dt;
-      if (d.z > 12) d.z -= 312;
+      d.x -= speed * d.sp * dt;
+      if (d.x < -150) d.x += 300;
       const L = d.len * (1 + speed / 120);
-      pos.set([d.x, d.y, d.z, d.x, d.y, d.z - L], i * 6);
+      pos.set([d.x, d.y, d.z, d.x + L, d.y, d.z], i * 6);
     }
     geo.attributes.position.needsUpdate = true;
-    // 3/4 rear chase angle, with a little handheld shake
-    const sh = 0.03;
-    const ik = 1 - Math.pow(1 - Math.min(1, st.t / 1.8), 4); // push-in from a wide shot
-    camera.position.set(2.6 + Math.sin(t * 0.3) * 0.4 + (Math.random() - 0.5) * sh + (1 - ik) * 5, 1.9 + (Math.random() - 0.5) * sh + (1 - ik) * 2.5, 4.2 + (1 - ik) * 9);
-    camera.lookAt(-0.6, 1.4, -2);
-    camera.fov = 62 + (1 - ik) * 25 + Math.sin(t * 0.8) * 1.5;
+    // front 3/4 angle: the slime runs to the right, turned toward us, slightly tilted in 3D
+    const ik = 1 - Math.pow(1 - Math.min(1, st.t / 1.8), 4);
+    camera.position.set(-0.6 + Math.sin(t * 0.25) * 0.35 + (1 - ik) * 6, 1.7 + Math.sin(t * 0.33) * 0.12 + (1 - ik) * 2, 7.2 + (1 - ik) * 8);
+    camera.lookAt(1.1, 1.0, 0);
+    camera.fov = 52 + (1 - ik) * 22;
     camera.updateProjectionMatrix();
-    kid.position.set(Math.sin(t * 0.9) * 0.25, 0.6 + Math.sin(t * 1.3) * 0.05, 0);
-    kid.rotation.z = Math.sin(t * 0.9) * -0.08;
+    kid.position.set(2.5 + Math.sin(t * 0.7) * 0.15, 0.2 + Math.sin(t * 1.1) * 0.06, 1.2 + Math.sin(t * 0.5) * 0.2);
+    kid.rotation.set(0.1, 0.55 + Math.sin(t * 0.6) * 0.07, -0.08 + Math.sin(t * 0.9) * 0.03); // heading right, turned toward us
     mixer?.update(dt);
   }
   function resize() {

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- GenthruDev mark: the slime -->
+  <defs>
+    <radialGradient id="b" cx="38%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#ff4d6d"/>
+      <stop offset="0.55" stop-color="#ff0033"/>
+      <stop offset="1" stop-color="#9a001f"/>
+    </radialGradient>
+  </defs>
+  <path d="M32 6c13.5 0 23 11.6 23 26.5 0 8-2.6 13.2-6 16.6-3.9 3.9-9.8 5.4-17 5.4s-13.1-1.5-17-5.4C11.6 45.7 9 40.5 9 32.5 9 17.6 18.5 6 32 6z" fill="url(#b)"/>
+  <rect x="21" y="26" width="6.5" height="13" rx="3.25" fill="#fff"/>
+  <rect x="36.5" y="26" width="6.5" height="13" rx="3.25" fill="#fff"/>
+  <ellipse cx="24" cy="15" rx="5" ry="3" fill="#fff" opacity=".45" transform="rotate(-25 24 15)"/>
+</svg>

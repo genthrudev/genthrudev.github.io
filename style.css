@@ -618,3 +618,13 @@ body.hero-on .legend { opacity: 0; }
 .hint kbd.wide { min-width: 40px; }
 .w-cap { bottom: 58px; }
 #works .w-bottom { bottom: 16px; }
+
+/* identity mark */
+.logo { display: inline-flex; align-items: center; gap: 10px; }
+.logo .mark { width: 38px; height: 38px; filter: drop-shadow(0 0 10px rgba(255,0,51,0.45)); animation: markBob 3.2s ease-in-out infinite; }
+@keyframes markBob { 0%,100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2px) scale(1.04, 0.96); } }
+.crest-mark { width: 64px; height: 64px; margin-bottom: 14px; animation: markBob 1.6s ease-in-out infinite; filter: drop-shadow(0 0 18px rgba(255,0,51,0.6)); }
+.start-mark { width: 84px; height: 84px; margin-bottom: 12px; filter: drop-shadow(0 0 24px rgba(255,0,51,0.55)); animation: markBob 3s ease-in-out infinite; }
+
+.logo { gap: 0 !important; }
+.logo .mark { margin-right: 10px; }
