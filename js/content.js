@@ -60,11 +60,11 @@ export const REGIONS = [
     type: "about",
     name: "Warrior's Camp",
     title: "The Warrior",
-    bio: "I'm GenthruDev — a Roblox developer who builds worlds you can feel. I script combat and gameplay systems in Luau, animate in Blender, and bring a web-dev and video-editing background to every project, from the first hitbox to the final trailer.",
+    bio: "I'm GenthruDev — a Roblox developer who builds worlds you can feel. I script combat and gameplay systems in Luau and animate in Blender — from the first hitbox to the final cutscene.",
     stats: [
       ["1", "Game in development"],
-      ["2", "Web apps built"],
-      ["15+", "Video edits"],
+      ["—", "Games shipped"],
+      ["—", "Total visits"],
     ],
     skills: [
       ["Luau Scripting", 90],

@@ -694,6 +694,3 @@ body.mode-cyber .pill[data-goto].active, body.mode-void .pill[data-goto].active 
 .a-acc li span { color: rgba(255,255,255,0.55); font-size: 12px; }
 .a-stack { margin-top: 10px; font-family: "JetBrains Mono", monospace !important; font-size: 10px; letter-spacing: 0.12em; color: #ff0033; line-height: 1.6; }
 @media (max-width: 760px) { .brand-sub .hire { display: none; } .a-acc { display: none; } }
-#about .a-acc { position: absolute; rotate: var(--tilt, none); right: clamp(16px, 3vw, 40px); top: 150px; width: 290px; margin: 0; padding: 14px 16px; background: rgba(6,3,8,0.55); border: 1px solid rgba(255,0,51,0.35); border-radius: 8px; backdrop-filter: blur(6px); pointer-events: auto; }
-@media (max-height: 700px) { #about .a-acc li span { display: none; } }
-#about .a-acc { top: 168px !important; bottom: auto !important; left: auto !important; }
