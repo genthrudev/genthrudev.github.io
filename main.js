@@ -7,6 +7,7 @@ import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { LANDMARKS, GATE, buildWorld } from "./js/world.js";
 import { makeSlime, makeTrail, SLIME_FOOT as KNIGHT_FOOT, SLIME_RIDE } from "./js/slime.js";
 import { createNPCs } from "./js/npcs.js";
+import { ICONS, iconFor } from "./js/icons.js";
 import { loadDragonAsset, makeDragonFromAsset, paletteTexture } from "./js/dragonModel.js";
 import { REGIONS } from "./js/content.js";
 import { SoundEngine } from "./js/audio.js";
@@ -646,7 +647,7 @@ function renderPanel(i) {
       <div class="skills">${r.skills.map(([n, v]) => `<div class="skill"><span>${n}</span><i style="--v:${v}%"></i></div>`).join("")}</div>`;
   } else if (r.type === "contact") {
     html = `<div class="panel-kicker">REGION · ${r.name.toUpperCase()}</div><h2>${r.title}</h2><p>${r.text}</p>
-      <div class="links">${r.links.map((l) => `<a class="btn ${l.primary ? "primary" : ""}" href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join("")}</div>`;
+      <div class="links">${r.links.map((l) => `<a class="btn soc ${l.primary ? "primary" : ""}" href="${l.href}" target="_blank" rel="noopener">${iconFor(l.label + l.href)}<span>${l.label}</span></a>`).join("")}</div>`;
   }
   panel.innerHTML = html;
   const ib = $("infos-btn");
@@ -702,7 +703,7 @@ function renderClassic() {
     <p class="classic-lead">${about.bio}</p><h2>Works</h2>
     <div class="classic-grid">${ws.map((w) => `<article><div class="panel-kicker">${w.name.toUpperCase()}</div><h3>${w.title}</h3><p>${w.desc}</p><p class="small">${w.details}</p><div class="tags">${w.tags.map((t) => `<span>${t}</span>`).join("")}</div></article>`).join("")}</div>
     <h2>Skills</h2><div class="skills">${about.skills.map(([n, v]) => `<div class="skill"><span>${n}</span><i style="--v:${v}%"></i></div>`).join("")}</div>
-    <h2>${contact.title}</h2><div class="links">${contact.links.map((l) => `<a class="btn ${l.primary ? "primary" : ""}" href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join("")}</div>
+    <h2>${contact.title}</h2><div class="links">${contact.links.map((l) => `<a class="btn soc ${l.primary ? "primary" : ""}" href="${l.href}" target="_blank" rel="noopener">${iconFor(l.label + l.href)}<span>${l.label}</span></a>`).join("")}</div>
     <h2>Credits</h2><p class="small">Dragon model: <a href="https://bocdagla.itch.io/low-poly-dragon" target="_blank" rel="noopener">"Low Poly Dragon Model 3D" by bocdagla</a> (CC BY), recoloured. Sound effects generated with ElevenLabs. Built with three.js.</p>`;
   $("classic-close").onclick = closeClassic;
 }
@@ -1366,6 +1367,10 @@ addEventListener("resize", () => {
 document.getElementById("a-discord")?.addEventListener("click", (e) => {
   e.preventDefault();
   navigator.clipboard?.writeText("genthrudev");
-  e.target.textContent = "[COPIED: genthrudev]";
-  setTimeout(() => (e.target.textContent = "[DISCORD]"), 1800);
+  const lab = e.currentTarget.querySelector("span");
+  lab.textContent = "COPIED: genthrudev";
+  setTimeout(() => (lab.textContent = "DISCORD"), 1800);
 });
+
+/* social icons on static links */
+document.querySelectorAll("[data-icon]").forEach((el) => el.insertAdjacentHTML("afterbegin", ICONS[el.dataset.icon] || ""));
