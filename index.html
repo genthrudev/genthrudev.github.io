@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GenthruDev — Game Developer</title>
+  <meta name="description" content="GenthruDev — Roblox game developer. Walk to your dragon, fly across a medieval sky realm and watch my work." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-phase="pre">
+  <div id="loader">
+    <div class="loader-inner">
+      <div class="crest">⚔</div>
+      <div class="loader-label">FORGING THE REALM</div>
+      <div class="loader-bar"><span id="loader-fill"></span></div>
+      <div class="loader-pct" id="loader-pct">0%</div>
+    </div>
+  </div>
+
+  <!-- Start screen (also unlocks audio) -->
+  <div id="start">
+    <div class="start-inner">
+      <p class="kicker">// A PLAYABLE PORTFOLIO</p>
+      <h1>GENTHRU<span>DEV</span></h1>
+      <p class="start-sub">Roblox game developer · worlds, combat &amp; cinematic animation</p>
+      <button class="btn primary big" id="start-btn">ENTER THE REALM</button>
+      <p class="start-note">♪ Sound on · best with headphones</p>
+    </div>
+  </div>
+
+  <canvas id="webgl"></canvas>
+  <div class="speed-vignette" id="speed-vignette"></div>
+
+  <header class="hud-top">
+    <div class="brand">
+      <a class="logo" href="#" data-goto="0">GENTHRU<span>DEV</span></a>
+      <div class="brand-sub">PORTFOLIO — ROBLOX GAME DEVELOPER</div>
+    </div>
+    <nav class="pills">
+      <button class="pill" data-goto="0">EXPLORE</button>
+      <button class="pill" id="works-pill">WORKS</button>
+      <button class="pill" id="about-pill">ABOUT</button>
+      <button class="pill" data-goto="6">CONTACT</button>
+    </nav>
+    <div class="hud-right">
+      <div class="stats-line" id="stats-line">ENGINE: WEBGL2</div>
+      <div class="minimap-wrap">
+        <canvas id="minimap" width="340" height="340"></canvas>
+        <span class="minimap-n">N</span>
+      </div>
+      <div class="coords" id="coords">ALT 0M · SPD 0 KM/H</div>
+    </div>
+  </header>
+
+  <section class="hero" id="hero">
+    <p class="kicker">INTERACTIVE PORTFOLIO · 2026</p>
+    <h1>I BUILD<br />WORLDS</h1>
+    <p class="hero-lead">Roblox game developer crafting combat systems, worlds and cinematic animation. Ride the dragon to explore my work.</p>
+    <div class="hero-btns">
+      <button class="btn primary big" id="ride-btn">RIDE THE DRAGON ▶</button>
+      <button class="btn big" id="hero-works">VIEW WORKS</button>
+    </div>
+    <p class="hero-how"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> MOVE &nbsp;·&nbsp; <kbd class="wide">SPACE</kbd> JUMP ×2 &nbsp;·&nbsp; DRAG TO LOOK</p>
+  </section>
+
+  <button class="prompt" id="prompt"><kbd>E</kbd> MOUNT YOUR DRAGON</button>
+
+  <div class="region-title" id="region-title">
+    <span class="rt-kicker" id="rt-kicker"></span>
+    <span class="rt-name" id="rt-name"></span>
+    <span class="rt-rule"></span>
+  </div>
+
+  <aside class="panel" id="panel"></aside>
+
+  <!-- Works theatre (samsy-style) -->
+  <div id="works">
+    <div class="w-cap">
+      <div class="w-kicker" id="w-kicker"></div>
+      <h2 id="w-title"></h2>
+      <div class="w-count" id="w-count"></div>
+      <p id="w-desc"></p>
+      <div class="tags" id="w-tags"></div>
+      <div class="w-btns">
+        <button class="btn" id="w-infos">INFOS</button>
+        <a class="btn primary" id="w-visit" href="#" target="_blank" rel="noopener">VISIT</a>
+      </div>
+      <div class="w-details" id="w-details"></div>
+    </div>
+    <button class="w-close btn" id="w-close">✕ CLOSE</button>
+    <button class="w-side w-prev" id="w-prev" aria-label="Previous">‹</button>
+    <button class="w-side w-next" id="w-next" aria-label="Next">›</button>
+    <div class="w-bottom">
+      <div class="w-label" id="w-label"></div>
+      <div class="w-track" id="w-track"></div>
+      <span class="w-nav">CLICK SCREEN TO PLAY · ← → TO BROWSE</span>
+    </div>
+  </div>
+
+  <!-- About: running in the void -->
+  <div id="about">
+    <div class="a-name">GENTHRU<span>DEV</span></div>
+    <div class="a-col a-left">
+      <p class="a-kick">// ABOUT ME</p>
+      <p class="a-type"><em class="edit">[About me — coming soon. Edit the ABOUT text in js/content.js]</em></p>
+      <p class="a-type a-d2">Roblox game developer. I script gameplay systems, design combat that feels good and animate story-driven worlds in Blender.</p>
+      <div class="a-links"><a href="https://github.com/GenthruDev" target="_blank" rel="noopener">[GITHUB]</a><a href="#">[DISCORD]</a><a href="#">[EMAIL]</a></div>
+    </div>
+    <div class="a-col a-right">
+      <p class="a-jp">ゲーム開発者 · ワールドビルダー</p>
+      <p class="a-jp a-d2">ドラゴンに乗って、作品の世界へ。</p>
+    </div>
+    <div class="a-now"><div class="a-now-ic">♫</div><div><b>NOW PLAYING…</b><span>GENTHRUDEV — NIGHT RUN</span></div></div>
+    <div class="a-credits">Credits:<br />[Mini-me modelled in Blender]<br />[Dragon by bocdagla, CC BY]<br />[Sounds made with ElevenLabs]</div>
+    <button class="a-close" id="a-close">✕ BACK TO THE REALM</button>
+  </div>
+
+  <div id="labels"></div>
+  <div id="flash"></div>
+
+  <div class="hud-bl">
+    <div class="bar-wrap">
+      <div class="bar-label">STAMINA</div>
+      <div class="bar"><span id="stamina-fill"></span></div>
+    </div>
+    <div class="legend">
+      <div class="keyrow"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span>MOVE / STEER</div>
+      <div class="keyrow"><span class="keys"><kbd class="wide">SPACE</kbd></span>JUMP / BOOST</div>
+      <div class="keyrow"><span class="keys"><kbd>Q</kbd><kbd>E</kbd></span>PREV / NEXT</div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <button class="tl-btn" id="tl-prev" aria-label="Previous">◀</button>
+    <button class="tl-btn" id="tl-next" aria-label="Next">▶</button>
+    <div class="tl-label" id="tl-label">00. DRAGON'S CLIFF</div>
+    <div class="tl-track" id="tl-track"><div class="tl-fill" id="tl-fill"></div></div>
+  </div>
+
+  <div class="br-btns">
+    <button class="classic-btn" id="free-btn" title="Free flight (F)">✈ FREE FLIGHT</button>
+    <button class="classic-btn" id="sound-btn" title="Sound (M)">♪ SOUND ON</button>
+    <button class="classic-btn" id="classic-btn" title="Classic view (C)">☰ CLASSIC</button>
+  </div>
+  <div class="classic" id="classic"><div class="classic-inner" id="classic-inner"></div></div>
+  <div class="hint" id="hint"></div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

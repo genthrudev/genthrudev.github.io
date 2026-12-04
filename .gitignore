@@ -1,0 +1,6 @@
+# local backups of earlier versions
+_v1-scroll/
+_v2-voxel/
+# editor / OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,4 @@
+Low Poly Dragon Model 3D — by bocdagla
+https://bocdagla.itch.io/low-poly-dragon
+License: Creative Commons Attribution (CC BY)
+Changes: recoloured with a custom crimson/gold palette (palette_genthru.png), helper sphere removed, re-exported as dragon_genthru.glb.
