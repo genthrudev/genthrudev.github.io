@@ -79,7 +79,7 @@ export const REGIONS = [
     type: "contact",
     name: "Dragon's Roost",
     title: "Send a Raven",
-    text: "Got a quest? I'm open to commissions, collabs and studio roles.",
+    text: "Got a quest? Open for commissions, collabs and studio roles — combat, gameplay systems, UI and animation. Rates on request; message me on Discord or email.",
     links: [
       { label: "GitHub", href: "https://github.com/genthrudev" },
       { label: "Discord · genthrudev", href: "https://discord.com/app" },

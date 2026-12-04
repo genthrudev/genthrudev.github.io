@@ -694,3 +694,10 @@ body.mode-cyber .pill[data-goto].active, body.mode-void .pill[data-goto].active 
 .a-acc li span { color: rgba(255,255,255,0.55); font-size: 12px; }
 .a-stack { margin-top: 10px; font-family: "JetBrains Mono", monospace !important; font-size: 10px; letter-spacing: 0.12em; color: #ff0033; line-height: 1.6; }
 @media (max-width: 760px) { .brand-sub .hire { display: none; } .a-acc { display: none; } }
+
+/* ===== v11: avatar + services ===== */
+.a-avatar { width: 96px; height: 96px; border-radius: 50%; border: 2px solid #ff0033; box-shadow: 0 0 24px rgba(255,0,51,0.45); margin-bottom: 10px; object-fit: cover; }
+.a-svc { margin: 10px 0 12px; max-width: 420px; }
+.a-svc p { margin: 0 0 6px; font-size: 12px; line-height: 1.5; color: rgba(255,255,255,0.75); }
+.a-svc b { display: inline-block; margin-right: 6px; padding: 1px 6px; background: #ff0033; color: #000; font-size: 9px; letter-spacing: 0.12em; border-radius: 2px; }
+@media (max-height: 760px) { .a-avatar { width: 64px; height: 64px; } .a-svc p:last-child { display: none; } }
