@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { makeSlime } from "./slime.js";
+import { makeSlime, makeTrail } from "./slime.js";
 
 /* ABOUT — flash cut into a black void: the mini-me runs through warp-speed light
    streaks while the bio types over the top. */
@@ -24,8 +24,8 @@ export function createAbout({ onChange }) {
   for (let i = 0; i < N; i++) {
     const a = Math.random() * Math.PI * 2, r = 1.8 + Math.pow(Math.random(), 0.6) * 34;
     const c = palette[i % 17 === 0 ? 4 : Math.floor(Math.random() * 4)];
-    // tube of streaks around the x axis (the runner heads toward +x, the world rushes to -x)
-    data.push({ y: Math.sin(a) * r * 0.75 + 1, z: Math.cos(a) * r - 6, x: Math.random() * 300 - 150, len: 3 + Math.random() * 14, sp: 0.7 + Math.random() * 0.8 });
+    // tube of streaks around the z axis: the runner comes toward the camera, the world rushes away behind it
+    data.push({ x: Math.cos(a) * r, y: Math.sin(a) * r * 0.75 + 1, z: Math.random() * 300 - 260, len: 3 + Math.random() * 14, sp: 0.7 + Math.random() * 0.8 });
     const b = 0.5 + Math.random() * 1.2;
     col.set([c[0] * b, c[1] * b, c[2] * b, 0, 0, 0], i * 6);
   }
@@ -42,6 +42,11 @@ export function createAbout({ onChange }) {
   kid.scale.setScalar(1.6);
   scene.add(kid);
   const mixer = { update: (dt) => slime.update(performance.now() / 1000, dt, { pose: "run" }) };
+  const trail = makeTrail(scene, { gap: 0.12, size: 1.6, life: 1.3 });
+  const fill = new THREE.PointLight(0xffd6de, 14, 14, 2); // soft front fill so the feet and hands read
+  fill.position.set(2.5, -0.2, 4.5);
+  scene.add(fill);
+  const feetP = new THREE.Vector3(), drift = new THREE.Vector3();
 
   const el = document.getElementById("about");
   document.getElementById("a-close").onclick = () => onChange?.("close");
@@ -66,20 +71,25 @@ export function createAbout({ onChange }) {
     const speed = 90 + Math.sin(t * 0.5) * 20;
     for (let i = 0; i < N; i++) {
       const d = data[i];
-      d.x -= speed * d.sp * dt;
-      if (d.x < -150) d.x += 300;
+      d.z -= speed * d.sp * dt;
+      if (d.z < -260) d.z += 300;
       const L = d.len * (1 + speed / 120);
-      pos.set([d.x, d.y, d.z, d.x + L, d.y, d.z], i * 6);
+      pos.set([d.x, d.y, d.z, d.x, d.y, d.z + L], i * 6);
     }
     geo.attributes.position.needsUpdate = true;
-    // front 3/4 angle: the slime runs to the right, turned toward us, slightly tilted in 3D
+    // the slime runs straight at us, body turned a little off-axis so it reads in 3D
     const ik = 1 - Math.pow(1 - Math.min(1, st.t / 1.8), 4);
-    camera.position.set(-0.6 + Math.sin(t * 0.25) * 0.35 + (1 - ik) * 6, 1.7 + Math.sin(t * 0.33) * 0.12 + (1 - ik) * 2, 7.2 + (1 - ik) * 8);
-    camera.lookAt(1.1, 1.0, 0);
-    camera.fov = 52 + (1 - ik) * 22;
+    camera.position.set(1.4 + Math.sin(t * 0.25) * 0.25 + (1 - ik) * 3, 1.0 + Math.sin(t * 0.33) * 0.08 + (1 - ik) * 1.5, 6.6 + (1 - ik) * 9);
+    camera.lookAt(-1.6, 0.2, 0);
+    camera.fov = 48 + (1 - ik) * 20;
     camera.updateProjectionMatrix();
-    kid.position.set(2.5 + Math.sin(t * 0.7) * 0.15, 0.2 + Math.sin(t * 1.1) * 0.06, 1.2 + Math.sin(t * 0.5) * 0.2);
-    kid.rotation.set(0.1, 0.55 + Math.sin(t * 0.6) * 0.07, -0.08 + Math.sin(t * 0.9) * 0.03); // heading right, turned toward us
+    kid.position.set(Math.sin(t * 0.7) * 0.25, Math.sin(t * 1.1) * 0.05, Math.sin(t * 0.5) * 0.25);
+    kid.rotation.set(0.1, 0.5 + Math.sin(t * 0.6) * 0.08, Math.sin(t * 0.9) * 0.04);
+    kid.updateMatrixWorld();
+    feetP.set(0, -0.6, -0.3).applyMatrix4(kid.matrixWorld);
+    st.drop = (st.drop || 0) + dt;
+    if (st.drop > 0.035) { st.drop = 0; trail.spawn(feetP); }
+    trail.update(dt, drift.set(0, 0, -speed * 0.12));
     mixer?.update(dt);
   }
   function resize() {

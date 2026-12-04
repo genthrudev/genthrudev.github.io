@@ -664,3 +664,33 @@ body.hero-on .legend { opacity: 0; }
 }
 
 body.mode-cyber #region-title, body.mode-void #region-title { display: none !important; }
+
+/* ===== v9 ===== */
+/* nav: only one "you are here" — the mode pills win over the world location pills */
+body.mode-cyber .pill[data-goto].active, body.mode-void .pill[data-goto].active { background: transparent !important; color: #ff0033 !important; box-shadow: none !important; }
+/* 3D text: copy rotates in perspective with the mouse */
+.hero { perspective: 900px; }
+.hero > * { rotate: var(--tilt, none); translate: var(--shiftx, 0) var(--shifty, 0); transform-origin: 0 50%; }
+#about { perspective: 1100px; }
+#about .a-name, #about .a-col, #about .a-now { rotate: var(--tilt, none); translate: var(--shiftx, 0) var(--shifty, 0); }
+#about .a-right { transform-origin: 100% 50%; }
+/* NPC speech bubble (samsy-style red tag) */
+.npc-bubble { position: fixed; z-index: 28; left: 0; top: 0; pointer-events: none; transform: translate(-50%, -100%); opacity: 0; transition: opacity 0.25s; max-width: 260px; }
+.npc-bubble.show { opacity: 1; }
+.npc-bubble b { display: inline-block; padding: 3px 8px; background: #ff0033; color: #000; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; border-radius: 3px 3px 0 0; }
+.npc-bubble p { margin: 0; padding: 9px 12px; background: rgba(6, 4, 8, 0.86); border: 1px solid #ff0033; border-radius: 0 6px 6px 6px; color: #fff; font-size: 13px; line-height: 1.4; backdrop-filter: blur(6px); }
+.npc-bubble p::after { content: "▌"; color: #ff0033; animation: blinkC 0.8s steps(1) infinite; margin-left: 2px; }
+@keyframes blinkC { 50% { opacity: 0; } }
+
+/* ===== v10: hire badge + about highlights ===== */
+.brand-sub .hire { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; padding: 2px 8px; border: 1px solid #ff0033; border-radius: 99px; color: #ff0033; font-size: 9px; letter-spacing: 0.12em; }
+.hire i, .a-hire i { width: 6px; height: 6px; border-radius: 50%; background: #2bff7a; box-shadow: 0 0 8px #2bff7a; animation: hirePulse 1.6s ease-in-out infinite; }
+@keyframes hirePulse { 50% { opacity: 0.35; } }
+.a-hire { display: inline-flex; align-items: center; gap: 8px; margin: 10px 0 4px; font-family: "JetBrains Mono", monospace !important; font-size: 11px; letter-spacing: 0.14em; color: #2bff7a; }
+.a-acc { margin-top: 22px; text-align: left; max-width: 340px; margin-left: auto; }
+.a-acc ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.a-acc li { display: flex; flex-direction: column; padding: 7px 0; border-bottom: 1px solid rgba(255,0,51,0.22); }
+.a-acc li b { color: #fff; font-size: 14px; font-weight: 700; }
+.a-acc li span { color: rgba(255,255,255,0.55); font-size: 12px; }
+.a-stack { margin-top: 10px; font-family: "JetBrains Mono", monospace !important; font-size: 10px; letter-spacing: 0.12em; color: #ff0033; line-height: 1.6; }
+@media (max-width: 760px) { .brand-sub .hire { display: none; } .a-acc { display: none; } }

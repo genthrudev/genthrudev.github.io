@@ -5,7 +5,8 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { LANDMARKS, GATE, buildWorld } from "./js/world.js";
-import { makeSlime, SLIME_FOOT as KNIGHT_FOOT, SLIME_RIDE } from "./js/slime.js";
+import { makeSlime, makeTrail, SLIME_FOOT as KNIGHT_FOOT, SLIME_RIDE } from "./js/slime.js";
+import { createNPCs } from "./js/npcs.js";
 import { loadDragonAsset, makeDragonFromAsset, paletteTexture } from "./js/dragonModel.js";
 import { REGIONS } from "./js/content.js";
 import { SoundEngine } from "./js/audio.js";
@@ -15,7 +16,7 @@ import { createAbout } from "./js/about.js";
 const $ = (id) => document.getElementById(id);
 const UP = new THREE.Vector3(0, 1, 0);
 const LAST = REGIONS.length - 1;
-const MAX_BOOST = 70, CRUISE = 30, WALK = 4.3;
+const MAX_BOOST = 70, CRUISE = 30, WALK = 6.2, RUN = 10.5;
 const DS = 1.25; // dragon scale
 const smooth = THREE.MathUtils.smoothstep;
 const clamp = THREE.MathUtils.clamp;
@@ -111,7 +112,7 @@ const regionU = hoverPts.map((hp) => {
 /* =========================================================
    World + characters
    ========================================================= */
-let world, LM, dragon, knight, wild = [], trails, speedLines, slData, works;
+let world, LM, dragon, knight, ktrail, npcs, wild = [], trails, speedLines, slData, works;
 const screens = [];
 
 function placeholderTexture(title) {
@@ -218,6 +219,7 @@ function buildEverything() {
   scene.add(dragon.root);
   knight = makeSlime();
   scene.add(knight.group);
+  ktrail = makeTrail(scene);
   wild = [
     { d: makeDragonFromAsset(dragonAsset, { palette: paletteTexture("models/dragon/palette_alt_2.png"), glow: 0x3fe8ff, light: false }), c: V(150, 46, -210), R: 50, sp: 0.2, a: 0 },
     { d: makeDragonFromAsset(dragonAsset, { palette: paletteTexture("models/dragon/palette_alt_1.png"), glow: 0xb46bff, light: false }), c: V(-130, 38, -360), R: 60, sp: -0.16, a: 2 },
@@ -257,6 +259,19 @@ function buildEverything() {
   K.pos.copy(l0.spawnV).setY(l0.spawnV.y + KNIGHT_FOOT);
   K.dir.copy(l0.dirV);
   cam.yaw = Math.atan2(-l0.dirV.x, -l0.dirV.z);
+  const mp0 = mountPoint(l0);
+  npcs = createNPCs({
+    scene,
+    center: l0.spawnV,
+    heightAt: (x, z) => (l0.island.tAt(x, z) < 0.78 ? l0.island.heightAt(x, z) : null),
+    ok: (x, z) =>
+      Math.hypot(x - l0.landV.x, z - l0.landV.z) > 7.5 &&
+      Math.hypot(x - mp0.x, z - mp0.z) > 4 &&
+      Math.hypot(x - l0.spawnV.x, z - l0.spawnV.z) > 3.5 &&
+      world.colliders.every((c) => Math.hypot(x - c.x, z - c.z) > c.r + 1.6),
+    sound,
+  });
+  world.colliders.push(...npcs.colliders);
 }
 
 /* =========================================================
@@ -295,7 +310,7 @@ const state = {
 };
 const D = { pos: V(), dir: V(0, 0, -1) };
 const F = { yaw: 0, pitch: 0 }; // free-flight steering
-const K = { pos: V(), dir: V(0, 0, -1), walk: 0, pose: "stand", from: V(), to: V(), B: V(), mounted: false, jy: 0, vy: 0, jumps: 0, flip: 0, moved: false };
+const K = { pos: V(), vel: V(), dir: V(0, 0, -1), walk: 0, pose: "stand", from: V(), to: V(), B: V(), mounted: false, jy: 0, vy: 0, jumps: 0, flip: 0, moved: false };
 const cam = { yaw: 0, pitch: 0, drag: false, lx: 0 };
 const anim = { from: V(), ctrl: V(), to: V(), dur: 2, dirFrom: V(), dirTo: V() };
 const bez = (a, b, c, k, out) => out.set(0, 0, 0).addScaledVector(a, (1 - k) * (1 - k)).addScaledVector(b, 2 * (1 - k) * k).addScaledVector(c, k * k);
@@ -548,7 +563,9 @@ addEventListener("keydown", (e) => {
   if (p === "freefly") {
     if (e.code === "KeyE" && nearLand >= 0) landAt(nearLand);
   } else if (p === "free") {
-    if ((e.code === "KeyE" || e.code === "Enter") && nearMount) goTo(1);
+    const npcNear = LM[state.ti].key === "cliff" && !nearMount ? npcs.near(K.pos) : null;
+    if (e.code === "KeyE" && npcNear) npcs.talk(npcNear);
+    else if ((e.code === "KeyE" || e.code === "Enter") && nearMount) goTo(1);
     if (e.code === "Enter" && !nearMount) goTo(1);
   } else {
     if (e.code === "Space" && !e.repeat && settled) goTo(nextI);
@@ -810,8 +827,9 @@ function landCam(l, P, oPos, oLook) {
 }
 function followCam(oPos, oLook) {
   const fwd = tmp.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw));
-  oPos.copy(K.pos).addScaledVector(fwd, -6.2).addScaledVector(UP, 2.1 + cam.pitch * 2);
-  oLook.copy(K.pos).addScaledVector(UP, 0.55).addScaledVector(fwd, 5);
+  // samsy-like framing: further back, tighter lens, character smaller in a bigger world
+  oPos.copy(K.pos).addScaledVector(fwd, -9).addScaledVector(UP, 3.1 + cam.pitch * 2.6);
+  oLook.copy(K.pos).addScaledVector(UP, 1.0).addScaledVector(fwd, 1.6);
 }
 function faceKnight(dir, dt) {
   tmp2.copy(dir).setY(0);
@@ -963,12 +981,16 @@ function frame() {
     if (ph === "free") {
       const fwd = V(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)), right = V(Math.cos(cam.yaw), 0, -Math.sin(cam.yaw));
       const mv = V().addScaledVector(fwd, iy).addScaledVector(right, ix);
-      if (mv.lengthSq() > 0) {
-        mv.normalize();
-        const np = K.pos.clone().addScaledVector(mv, WALK * dt);
+      const input = mv.lengthSq() > 0;
+      const sprint = keys.has("ShiftLeft") || keys.has("ShiftRight");
+      if (input) mv.normalize().multiplyScalar(sprint ? RUN : WALK);
+      // ease in / ease out instead of instant start-stop — this is most of the "smooth" feel
+      K.vel.lerp(mv, dampF(input ? 6.5 : 9, dt));
+      const spd = K.vel.length();
+      if (spd > 0.12) {
+        const np = K.pos.clone().addScaledVector(K.vel, dt);
         const gy = l.island.heightAt(np.x, np.z);
         if (gy !== null && l.island.tAt(np.x, np.z) < 0.9) {
-          // keep out of the dragon's body
           const rel = np.clone().sub(D.pos).setY(0);
           const side = V().crossVectors(D.dir, UP).normalize();
           const along = rel.dot(D.dir), sd = rel.dot(side);
@@ -982,15 +1004,15 @@ function frame() {
           }
           K.pos.x = np.x;
           K.pos.z = np.z;
-        }
-        faceKnight(mv, dt);
-        K.walk += dt * WALK * 2.6;
-        K.pose = "walk";
-        if (!cam.drag && iy >= 0) {
+        } else K.vel.multiplyScalar(0.5);
+        faceKnight(tmp.copy(K.vel).normalize(), dt);
+        K.walk += dt * spd * 2.6;
+        K.pose = spd > WALK * 1.15 ? "run" : "walk";
+        if (input && !cam.drag && iy >= 0) {
           const target = Math.atan2(-K.dir.x, -K.dir.z);
           let dA = target - cam.yaw;
           dA = Math.atan2(Math.sin(dA), Math.cos(dA));
-          cam.yaw += dA * dampF(1.4, dt);
+          cam.yaw += dA * dampF(1.2, dt);
         }
       }
       if (mv.lengthSq() > 0 && !K.moved) {
@@ -1016,9 +1038,11 @@ function frame() {
       if (gy !== null) K.pos.y = gy + KNIGHT_FOOT + K.jy;
       const mp = mountPoint(l);
       nearMount = K.pos.distanceTo(mp) < 4.5;
-      const mt = "<kbd>E</kbd> MOUNT YOUR DRAGON";
-      if (nearMount && $("prompt").innerHTML !== mt) $("prompt").innerHTML = mt;
-      $("prompt").classList.toggle("show", nearMount);
+      const npc = l.key === "cliff" ? npcs.near(K.pos) : null;
+      if (npc && (!nearMount || npc.d < K.pos.distanceTo(mp))) nearMount = false;
+      const mt = npc && !nearMount ? `<kbd>E</kbd> TALK TO ${npc.name}` : "<kbd>E</kbd> MOUNT YOUR DRAGON";
+      if ((nearMount || npc) && $("prompt").innerHTML !== mt) $("prompt").innerHTML = mt;
+      $("prompt").classList.toggle("show", nearMount || !!npc);
     } else if (ph === "approach") {
       if (walkTo(K.to, dt, WALK * 1.4)) {
         K.from.copy(K.pos);
@@ -1095,6 +1119,9 @@ function frame() {
     knight.group.lookAt(tmp.copy(K.pos).add(K.dir));
     if (K.flip > 0 && K.flip < Math.PI * 2) knight.group.rotateX(K.flip); // forward somersault
   }
+  ktrail.emit(tmp.copy(K.pos).addScaledVector(UP, 0.06 - KNIGHT_FOOT), !K.mounted && (K.pose === "walk" || K.pose === "run") && K.jy === 0);
+  ktrail.update(dt);
+  if (!paused) npcs.update(dt, t, K.pos, camera, ph === "free" && l.key === "cliff");
   const kr = knight.update(t, dt, { pose: K.pose, walk: K.walk, boost: state.boost, speed: state.speed / MAX_BOOST });
   if (kr.step) sound.step();
 
@@ -1162,7 +1189,7 @@ function frame() {
       camera.position.x += (Math.random() - 0.5) * 0.05 * state.boost;
       camera.position.y += (Math.random() - 0.5) * 0.05 * state.boost;
     }
-    const baseFov = ph === "fly" || ph === "freefly" ? 72 : ["free", "approach", "intro"].includes(ph) ? 62 : 60;
+    const baseFov = ph === "fly" || ph === "freefly" ? 72 : ["free", "approach", "intro"].includes(ph) ? 48 : 58;
     camera.fov += (baseFov + (state.speed / MAX_BOOST) * 10 + state.boost * 10 - camera.fov) * dampF(4, dt);
     camera.updateProjectionMatrix();
   }
@@ -1311,4 +1338,34 @@ addEventListener("resize", () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   composer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------- 3D text: hero + about copy tilts with the mouse, like it's printed in the scene ---------- */
+{
+  const tilt = { x: 0, y: 0 };
+  let tx = 0, ty = 0;
+  addEventListener("pointermove", (e) => {
+    tx = (e.clientX / innerWidth) * 2 - 1;
+    ty = (e.clientY / innerHeight) * 2 - 1;
+  });
+  const root = document.documentElement.style;
+  const loop = () => {
+    tilt.x += (tx - tilt.x) * 0.06;
+    tilt.y += (ty - tilt.y) * 0.06;
+    const ax = -tilt.y * 5, ay = tilt.x * 9;
+    const ang = Math.hypot(ax, ay);
+    root.setProperty("--tilt", ang > 0.01 ? `${ax.toFixed(3)} ${ay.toFixed(3)} 0 ${ang.toFixed(2)}deg` : "none");
+    root.setProperty("--shiftx", `${(tilt.x * 10).toFixed(1)}px`);
+    root.setProperty("--shifty", `${(tilt.y * 6).toFixed(1)}px`);
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+/* Discord has no public profile URL for usernames — copy it instead */
+document.getElementById("a-discord")?.addEventListener("click", (e) => {
+  e.preventDefault();
+  navigator.clipboard?.writeText("genthrudev");
+  e.target.textContent = "[COPIED: genthrudev]";
+  setTimeout(() => (e.target.textContent = "[DISCORD]"), 1800);
 });
